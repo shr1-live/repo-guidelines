@@ -1,0 +1,21 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, develop, develop01]
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for secrets
+        run: |
+          if git grep -nIE -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' -e 'AKIA[0-9A-Z]{16}' -e 'sb_secret_[A-Za-z0-9_]{10,}' -- . ':(exclude).githooks/pre-commit' ':(exclude)docs/*'; then
+            echo "Secret-like text found"; exit 1
+          fi
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: echo "Replace this step with the real build and test commands (see AGENTS.md)."

@@ -1,0 +1,1 @@
+Start a ticket: add it to TASKS.md (ID, worker, title, check). Write the scenario list into the ticket (roles, file types and sizes, empty and error cases, slow or busy service, redeploy, sleeping host). Then run `scripts/new-ticket-branch.sh <name>`.

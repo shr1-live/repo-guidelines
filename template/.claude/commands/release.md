@@ -1,0 +1,1 @@
+Release to main: confirm the change is tested on the lower environments. Run `scripts/pr-links.sh <integration-branch>`. Merge, tag the version, update the changelog. Then check the host: deploy `live` and health `ok`. Report what was and was not tested.

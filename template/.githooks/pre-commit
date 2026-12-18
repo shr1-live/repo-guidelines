@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Blocks a commit that adds a secret. Enable with: git config core.hooksPath .githooks
+set -euo pipefail
+staged="$(git diff --cached --name-only --diff-filter=ACM)"
+[ -z "$staged" ] && exit 0
+bad_files="$(echo "$staged" | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|(^|/)id_rsa' || true)"
+if [ -n "$bad_files" ]; then
+  echo "BLOCKED: these files must not be committed:"; echo "$bad_files"; exit 1
+fi
+pattern='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|sb_secret_[A-Za-z0-9_]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}'
+if git diff --cached -U0 -- . ':(exclude).githooks/pre-commit' | grep -E '^\+' | grep -Eq -e "$pattern"; then
+  echo "BLOCKED: the staged changes look like they contain a secret. Remove it and use an env var."; exit 1
+fi
+exit 0
